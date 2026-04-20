@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Mahsulotlar | Shop System{% endblock %}
+{% block page_title %}Mahsulotlar ombori{% endblock %}
+{% block page_subtitle %}Barcha mahsulotlar, variantlar va mavjud qoldiq{% endblock %}
+
+{% block content %}
+<section class="panel-head">
+    <h2>Jami mahsulot: {{ products.count }}</h2>
+    <a href="/admin/products/product/add/" class="btn btn-primary">Yangi mahsulot</a>
+</section>
+
+<section class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Nomi</th>
+                <th>Variantlar</th>
+                <th>Jami qoldiq</th>
+                <th>Qo'shilgan sana</th>
+                <th>Amal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td class="strong">{{ product.name }}</td>
+                <td>
+                    <div class="tag-wrap">
+                        {% for variant in product.variants.all %}
+                            <span class="tag">{{ variant.color }} ({{ variant.quantity }})</span>
+                        {% empty %}
+                            <span class="muted">Variant mavjud emas</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td class="strong">{{ product.total_quantity }}</td>
+                <td>{{ product.created_at|date:"d.m.Y" }}</td>
+                <td><a href="/admin/products/product/{{ product.id }}/change/" class="table-link">Tahrirlash</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty-state">Hozircha mahsulotlar qo'shilmagan.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

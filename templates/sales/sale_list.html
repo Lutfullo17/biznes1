@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Savdo Tarixi | Shop System{% endblock %}
+{% block page_title %}Barcha sotuvlar{% endblock %}
+{% block page_subtitle %}Sotuvlar holati va qarzdorlik nazorati{% endblock %}
+
+{% block content %}
+<section class="panel-head">
+    <h2>Sotuvlar soni: {{ sales.count }}</h2>
+    <a href="{% url 'sales:sale_create' %}" class="btn btn-primary">Yangi sotuv</a>
+</section>
+
+<section class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Sotuvchi</th>
+                <th>Turi</th>
+                <th>Umumiy summa</th>
+                <th>Sana</th>
+                <th>Holat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>#{{ sale.id }}</td>
+                <td>{{ sale.seller.username }}</td>
+                <td>{{ sale.get_type_display }}</td>
+                <td class="strong">{{ sale.total_price }} so'm</td>
+                <td>{{ sale.date|date:"d.m.Y H:i" }}</td>
+                <td>
+                    {% if sale.type == 'debt' %}
+                        {% if sale.debt_detail.paid_amount >= sale.debt_detail.total_amount %}
+                            <span class="badge badge-success">To'langan</span>
+                        {% else %}
+                            <span class="badge badge-warning">
+                                Qarz: {{ sale.debt_detail.paid_amount }}/{{ sale.debt_detail.total_amount }}
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge badge-success">Yakunlangan</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-state">Hozircha sotuvlar mavjud emas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

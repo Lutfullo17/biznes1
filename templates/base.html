@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Shop System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="{% url 'dashboard' %}" class="logo-link">
+            <div class="logo-icon">LS</div>
+            <div>
+                <div class="logo-title">Loyilalar Shop</div>
+                <div class="logo-subtitle">Boshqaruv paneli</div>
+            </div>
+        </a>
+
+        <nav class="nav-block">
+            <ul class="nav-links">
+                <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+                <li><a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">Mahsulotlar</a></li>
+                <li><a href="{% url 'sale_create' %}" class="{% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}">Sotuv yaratish</a></li>
+                <li><a href="{% url 'sale_list' %}" class="{% if request.resolver_match.url_name == 'sale_list' %}active{% endif %}">Sotuvlar tarixi</a></li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-pill">{{ request.user.username }}</div>
+            <a href="{% url 'login' %}" class="logout-link">Chiqish</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                <p class="page-subtitle">{% block page_subtitle %}Do'kon holatini kuzating{% endblock %}</p>
+            </div>
+        </header>
+
+        {% if messages %}
+            <section class="messages">
+                {% for message in messages %}
+                    <div class="message-item">{{ message }}</div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

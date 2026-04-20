@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Sotuv Yaratish | Shop System{% endblock %}
+{% block page_title %}Yangi sotuv{% endblock %}
+{% block page_subtitle %}Mahsulot qidirish, savat tuzish va to'lovni yakunlash{% endblock %}
+
+{% block content %}
+<section class="sale-layout">
+    <div class="sale-main">
+        <div class="card">
+            <h3>Mahsulot qidirish</h3>
+            <div class="search-box">
+                <input type="text" id="product-search" class="search-bar full" placeholder="Mahsulot nomi yoki rang...">
+                <div id="search-results" class="search-results hidden"></div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomi</th>
+                        <th>Narx</th>
+                        <th>Miqdor</th>
+                        <th>Jami</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="cart-table-body"></tbody>
+            </table>
+            <div id="empty-cart-msg" class="empty-state">Savat bo'sh. Mahsulot qo'shing.</div>
+        </div>
+    </div>
+
+    <aside class="sale-summary card">
+        <h3>To'lov ma'lumotlari</h3>
+        <div class="type-buttons">
+            <button type="button" id="type-cash" class="btn type-btn active-type" onclick="setType('cash')">Naqd</button>
+            <button type="button" id="type-debt" class="btn type-btn" onclick="setType('debt')">Nasiya</button>
+        </div>
+
+        <div id="debt-fields" class="debt-fields hidden">
+            <label for="client-name">Mijoz ismi</label>
+            <input type="text" id="client-name" class="search-bar full" placeholder="Ism kiriting">
+            <label for="client-phone">Telefon raqami</label>
+            <input type="text" id="client-phone" class="search-bar full" placeholder="+998 ...">
+            <label for="paid-amount">Oldindan to'lov</label>
+            <input type="number" id="paid-amount" class="search-bar full" value="0">
+        </div>
+
+        <div class="totals">
+            <div><span>Mahsulotlar</span><strong id="items-count">0 ta</strong></div>
+            <div><span>Jami</span><strong id="total-price">0</strong></div>
+        </div>
+        <button class="btn btn-primary full" onclick="submitSale()">Sotuvni yakunlash</button>
+    </aside>
+</section>
+
+<script>
+    let cart = [];
+    let saleType = 'cash';
+
+    const searchInput = document.getElementById('product-search');
+    const resultsDiv = document.getElementById('search-results');
+    const cartTableBody = document.getElementById('cart-table-body');
+    const emptyMsg = document.getElementById('empty-cart-msg');
+
+    searchInput.addEventListener('input', async (e) => {
+        const query = e.target.value.trim();
+        if (query.length < 2) {
+            resultsDiv.classList.add('hidden');
+            return;
+        }
+
+        const response = await fetch(`/products/api/search/?q=${query}`);
+        const data = await response.json();
+        resultsDiv.innerHTML = '';
+
+        if (data.results.length === 0) {
+            resultsDiv.innerHTML = '<div class="result-item">Mahsulot topilmadi</div>';
+            resultsDiv.classList.remove('hidden');
+            return;
+        }
+
+        data.results.forEach((item) => {
+            const div = document.createElement('div');
+            div.className = 'result-item';
+            div.innerHTML = `
+                <div>
+                    <div class="strong">${item.name}</div>
+                    <div class="muted">Qoldiq: ${item.quantity}</div>
+                </div>
+                <div class="strong">${item.cost_price} so'm</div>
+            `;
+            div.onclick = () => addToCart(item);
+            resultsDiv.appendChild(div);
+        });
+
+        resultsDiv.classList.remove('hidden');
+    });
+
+    function addToCart(item) {
+        const existing = cart.find((i) => i.variant_id === item.id);
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({
+                variant_id: item.id,
+                name: item.name,
+                price: parseFloat(item.cost_price) * 1.2,
+                quantity: 1
+            });
+        }
+        searchInput.value = '';
+        resultsDiv.classList.add('hidden');
+        renderCart();
+    }
+
+    function renderCart() {
+        if (cart.length === 0) {
+            cartTableBody.innerHTML = '';
+            emptyMsg.classList.remove('hidden');
+        } else {
+            emptyMsg.classList.add('hidden');
+            cartTableBody.innerHTML = cart.map((item, index) => `
+                <tr>
+                    <td class="strong">${item.name}</td>
+                    <td><input type="number" class="search-bar mini" value="${item.price}" onchange="updateItem(${index}, 'price', this.value)"></td>
+                    <td><input type="number" class="search-bar mini" value="${item.quantity}" onchange="updateItem(${index}, 'quantity', this.value)"></td>
+                    <td class="strong">${(item.price * item.quantity).toLocaleString()}</td>
+                    <td><button class="delete-btn" onclick="removeItem(${index})">O'chirish</button></td>
+                </tr>
+            `).join('');
+        }
+        updateSummary();
+    }
+
+    function updateItem(index, field, value) {
+        const parsed = parseFloat(value);
+        cart[index][field] = Number.isFinite(parsed) ? parsed : 0;
+        if (cart[index].quantity <= 0) {
+            removeItem(index);
+            return;
+        }
+        renderCart();
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        renderCart();
+    }
+
+    function setType(type) {
+        saleType = type;
+        document.getElementById('type-cash').classList.toggle('active-type', type === 'cash');
+        document.getElementById('type-debt').classList.toggle('active-type', type === 'debt');
+        document.getElementById('debt-fields').classList.toggle('hidden', type !== 'debt');
+    }
+
+    function updateSummary() {
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        document.getElementById('total-price').innerText = total.toLocaleString();
+        document.getElementById('items-count').innerText = `${cart.length} ta`;
+    }
+
+    async function submitSale() {
+        if (cart.length === 0) {
+            alert("Savat bo'sh.");
+            return;
+        }
+
+        const data = {
+            items: cart,
+            type: saleType,
+            total_price: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+            client_name: document.getElementById('client-name').value,
+            phone: document.getElementById('client-phone').value,
+            paid_amount: parseFloat(document.getElementById('paid-amount').value || 0)
+        };
+
+        if (saleType === 'debt' && !data.client_name) {
+            alert("Nasiya uchun mijoz ismi kerak.");
+            return;
+        }
+
+        const response = await fetch('', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            window.location.href = '{% url "sale_list" %}';
+        } else {
+            alert(`Xato: ${result.error}`);
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-box')) {
+            resultsDiv.classList.add('hidden');
+        }
+    });
+</script>
+{% endblock %}
