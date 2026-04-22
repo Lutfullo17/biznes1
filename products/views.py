@@ -1,8 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.db.models import Q, Sum, Value
 from django.db.models.functions import Coalesce
 from .models import Product, ProductVariant
+from django.contrib import messages
+from .forms import ProductForms, ProductVariantFormSet
 
 def product_list(request):
     products = Product.objects.prefetch_related('variants').annotate(
@@ -10,6 +12,9 @@ def product_list(request):
     ).order_by('-created_at')
     return render(request, 'products/product_list.html', {'products': products})
 
+
+
+# -------------search---------
 def search_products(request):
     query = request.GET.get('q', '')
     if len(query) < 2:
@@ -29,3 +34,65 @@ def search_products(request):
         })
     
     return JsonResponse({'results': results})
+
+
+# ------------create----------
+
+def product_create(request):
+    if request.method == 'POST':
+        form = ProductForms(request.POST)
+        formset = ProductVariantFormSet(request.POST)
+        if form.is_valid() and formset.is_valid():
+            product = form.save()
+            formset.instance= product
+            formset.save()
+            messages.success(request, f'"{product.name}" Mufaqiyatli qo\'shildi ')
+            return redirect('product_list')
+    else:
+        form = ProductForms
+        formset = ProductVariantFormSet
+
+    return render(request, 'products/product_form.html', {
+        'form': form,
+        'formset': formset,
+        'title': 'Yangi mahxsulot qo\'shish',
+        'btn_labal': 'Saqlash',
+    })
+
+
+
+# --------------Update-----------------
+
+def product_update(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == 'POST':
+        form = ProductForms(request.POST, instance=product)
+        formset = ProductVariantFormSet(request.POST, instance=product)
+        if form.is_valid() and formset.is_valid():
+            form.save()
+            formset.save()
+            messages.success(request, f'"{product.name}" muvaffaqiyatli yangilandi.')
+            return redirect('product_list')
+    else:
+        form = ProductForms(instance=product)
+        formset = ProductVariantFormSet(instance=product)
+
+    return render(request, 'products/product_form.html', {
+        'form': form,
+        'formset': formset,
+        'title': f'"{product.name}" ni tahrirlash',
+        'btn_label': 'Yangilash',
+        'product': product,
+    })
+
+
+# ----------------Delete------------------
+
+def product_delete(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == "POST":
+        name = product.name
+        product.delete()
+        messages.success(request, f'"{name}" O\'chirildi.')
+        return redirect('product_list')
+    return render(request, 'product/product_delete.html', {'product': product})

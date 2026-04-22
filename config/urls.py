@@ -7,5 +7,5 @@ urlpatterns = [
     path('users/', include('users.urls')),
     path('products/', include('products.urls')),
     path('sales/', include('sales.urls')),
-    path('', RedirectView.as_view(pattern_name='sales:dashboard'), name='home'),
+    path('', RedirectView.as_view(pattern_name='dashboard'), name='home'),
 ]
