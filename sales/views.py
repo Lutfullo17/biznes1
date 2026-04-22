@@ -5,6 +5,8 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.db.models import F, Sum, Value, DecimalField
 from django.db.models.functions import Coalesce
+from unicodedata import category
+
 from .models import Sale, SaleItem, Debt, Transaction
 from products.models import ProductVariant, Product
 from django.contrib import messages
@@ -54,6 +56,8 @@ def sale_list(request):
     sales = Sale.objects.all().order_by('-date').select_related('seller', 'debt_detail')
     return render(request, 'sales/sale_list.html', {'sales': sales})
 
+
+@login_required
 @transaction.atomic
 def sale_create(request):
     if request.method == "POST":
@@ -122,3 +126,83 @@ def sale_create(request):
     products = Product.objects.prefetch_related('variants').filter(variants__quantity__gt=0).distinct()
     return render(request, 'sales/sale_create.html', {'products': products})
 
+
+
+
+def debt_list(request):
+    debts = Debt.objects.select_related('sale_seller').order_by('-sale__date')
+    return render(request, 'sales/debt_list.html', {'debts':debts})
+
+
+
+@login_required
+@transaction.atomic
+def debt_pay(request, pk):
+    debt = get_object_or_404(Debt, pk=pk)
+    remining = debt.total_amount - debt.paid_amount
+    if request.method == 'POST':
+        try:
+            amount = float(request.POST.get('amount', 0))
+            if amount <= 0:
+                raise ValueError("To'lov 0 dan katta bulish kerak ")
+            if amount > float(remining):
+                raise ValueError(f"To'lov miqdori qarz qoldig'idan ({remining}) ko'p bo'lishi mumkin emas ")
+
+            debt.paid_amount += amount
+            debt.save(update_fields=['paid_amount'])
+
+            Transaction.objects.create(type='income',category='Qarz to\'lovi', amount=amount,  description=f"{debt.client_name} dan qarz to'lovi (Sotuv #{debt.sale_id})",)
+            messages.success(request, f"{amount:,.of} so'm qazr to'lovi qabul qilindi.")
+            return redirect('debt_list')
+        except ValueError as e:
+            messages.error(request, str(e))
+
+    return render(request, 'sales/debt_pay.html', {
+        'debt': debt,
+        'remaining': remining,
+    })
+
+
+@login_required
+def transaction_list(request):
+    transactions = Transaction.objects.order_by('-date')
+    dec0 = Value(0, output_field=DecimalField(max_digits=12, decimal_places=2))
+    total_income = transactions.filter(type='income').aggregate(
+        t=Coalesce(Sum('amount'), dec0))['t']
+    total_expense = transactions.filter(type='expense').aggregate(
+        t=Coalesce(Sum('amount'), dec0))['t']
+    return render(request, 'sales/transaction_list.html', {
+        'transactions': transactions,
+        'total_income': total_income,
+        'total_expense': total_expense,
+        'net': total_income - total_expense,
+    })
+
+
+@login_required
+def transaction_create(request):
+    if request.method == 'POST':
+        t_type = request.POST.get('type')
+        category = request.POST.get('category', '').strip()
+        amount = request.POST.get('amount')
+        description = request.POST.get('description', '').strip()
+
+        try:
+            if not category:
+                raise ValueError("Kategoriya kiritilishi shart")
+            amount = float(amount)
+            if amount <= 0:
+                raise ValueError("Miqdor 0 dan katta bo'lishi kerak")
+
+            Transaction.objects.create(
+                type=t_type,
+                category=category,
+                amount=amount,
+                description=description,
+            )
+            messages.success(request, "Tranzaksiya muvaffaqiyatli qo'shildi.")
+            return redirect('transaction_list')
+        except ValueError as e:
+            messages.error(request, str(e))
+
+    return render(request, 'sales/transaction_form.html')
