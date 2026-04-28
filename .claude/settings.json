@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(d:/Loyilalar/shop_system/venv/Scripts/python.exe d:/Loyilalar/shop_system/manage.py shell -c ' *)",
+      "Bash(git ls-tree *)"
+    ]
+  }
+}

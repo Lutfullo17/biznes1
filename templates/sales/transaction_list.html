@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+    <h2 class="text-2xl font-bold text-gray-800">Kassa va Tranzaksiyalar</h2>
+    <a href="{% url 'transaction_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-md">
+        <i class="fas fa-plus mr-2"></i>Tranzaksiya qo'shish
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-green-500">
+        <p class="text-sm text-gray-500 uppercase font-semibold">Umumiy Kirim</p>
+        <p class="text-2xl font-bold text-green-600">+ {{ total_income|floatformat:2 }} so'm</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-red-500">
+        <p class="text-sm text-gray-500 uppercase font-semibold">Umumiy Chiqim</p>
+        <p class="text-2xl font-bold text-red-600">- {{ total_expense|floatformat:2 }} so'm</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-indigo-500">
+        <p class="text-sm text-gray-500 uppercase font-semibold">Sof Foyda (Balans)</p>
+        <p class="text-2xl font-bold text-indigo-700">{{ net|floatformat:2 }} so'm</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Sana</th>
+                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Kategoriya</th>
+                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Turi</th>
+                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-right">Summa</th>
+                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Tavsif</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for t in transactions %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ t.date|date:"Y-m-d H:i" }}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            {{ t.category }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm">
+                        {% if t.type == 'income' %}
+                            <span class="text-green-600 font-semibold"><i class="fas fa-arrow-up mr-1"></i> Kirim</span>
+                        {% else %}
+                            <span class="text-red-600 font-semibold"><i class="fas fa-arrow-down mr-1"></i> Chiqim</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right font-bold {% if t.type == 'income' %}text-green-600{% else %}text-red-600{% endif %}">
+                        {% if t.type == 'income' %}+{% else %}-{% endif %} {{ t.amount|floatformat:2 }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500 italic">
+                        {{ t.description|default:"---" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-10 text-center text-gray-500 italic">Hozircha hech qanday tranzaksiya mavjud emas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

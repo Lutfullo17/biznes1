@@ -1,49 +1,56 @@
-{% extends "base.html" %}
-
-{% block title %}Mahsulotlar | Shop System{% endblock %}
-{% block page_title %}Mahsulotlar ombori{% endblock %}
-{% block page_subtitle %}Barcha mahsulotlar, variantlar va mavjud qoldiq{% endblock %}
+{% extends 'base.html' %}
 
 {% block content %}
-<section class="panel-head">
-    <h2>Jami mahsulot: {{ products.count }}</h2>
-    <a href="" class="btn btn-primary">Yangi mahsulot</a>
-</section>
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Mahsulotlar ombori</h1>
+    <a href="{% url 'product_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+        <i class="fas fa-plus mr-2"></i>Yangi mahsulot
+    </a>
+</div>
 
-<section class="table-container">
-    <table>
-        <thead>
+<div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead class="bg-gray-50 border-b">
             <tr>
-                <th>Nomi</th>
-                <th>Variantlar</th>
-                <th>Jami qoldiq</th>
-                <th>Qo'shilgan sana</th>
-                <th>Amal</th>
+                <th class="px-6 py-4 text-sm font-semibold text-gray-600">Nomi</th>
+                <th class="px-6 py-4 text-sm font-semibold text-gray-600">Variantlar</th>
+                <th class="px-6 py-4 text-sm font-semibold text-gray-600">Umumiy qoldiq</th>
+                <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-right">Amallar</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-gray-100">
             {% for product in products %}
-            <tr>
-                <td class="strong">{{ product.name }}</td>
-                <td>
-                    <div class="tag-wrap">
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ product.name }}</td>
+                <td class="px-6 py-4">
+                    <div class="flex flex-wrap gap-1">
                         {% for variant in product.variants.all %}
-                            <span class="tag">{{ variant.color }} ({{ variant.quantity }})</span>
-                        {% empty %}
-                            <span class="muted">Variant mavjud emas</span>
+                        <span class="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded">
+                            {{ variant.color }}: {{ variant.quantity }} ta
+                        </span>
                         {% endfor %}
                     </div>
                 </td>
-                <td class="strong">{{ product.total_quantity }}</td>
-                <td>{{ product.created_at|date:"d.m.Y" }}</td>
-                <td><a href="/admin/products/product/{{ product.id }}/change/" class="table-link">Tahrirlash</a></td>
+                <td class="px-6 py-4">
+                    <span class="font-bold {% if product.total_quantity < 5 %}text-red-500{% else %}text-green-600{% endif %}">
+                        {{ product.total_quantity }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-right space-x-2">
+                    <a href="{% url 'product_update' product.pk %}" class="text-indigo-600 hover:text-indigo-900">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'product_delete' product.pk %}" class="text-red-600 hover:text-red-900">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" class="empty-state">Hozircha mahsulotlar qo'shilmagan.</td>
+                <td colspan="4" class="px-6 py-10 text-center text-gray-500 italic">Mahsulotlar topilmadi.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-</section>
+</div>
 {% endblock %}

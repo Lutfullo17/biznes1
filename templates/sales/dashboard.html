@@ -1,64 +1,177 @@
-{% extends "base.html" %}
-
-{% block title %}Dashboard | Shop System{% endblock %}
-{% block page_title %}Umumiy ko'rinish{% endblock %}
-{% block page_subtitle %}Asosiy ko'rsatkichlar va oxirgi moliyaviy harakatlar{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
 {% block content %}
-<section class="stats-grid">
-    <article class="card stat-card">
-        <div class="label">Jami savdolar</div>
-        <div class="value">{{ sales_count }}</div>
-    </article>
-    <article class="card stat-card">
-        <div class="label">Bugungi tushum</div>
-        <div class="value">{{ today_income }} so'm</div>
-    </article>
-    <article class="card stat-card">
-        <div class="label">Qolgan qarzdorlik</div>
-        <div class="value">{{ total_debt }} so'm</div>
-    </article>
-    <article class="card stat-card">
-        <div class="label">Qoldiq (dona)</div>
-        <div class="value">{{ stock_balance }}</div>
-    </article>
-</section>
 
-<section class="panel-head">
-    <h2>Oxirgi amallar</h2>
-    <div class="panel-head-note">Mahsulot turlari: {{ products_count }}</div>
-</section>
+{% if role == 'seller' %}
+<h1 class="text-2xl font-bold text-gray-800 mb-6">
+    Salom, {{ user.username }}! <span class="text-sm font-normal text-gray-500">— Sotuvchi paneli</span>
+</h1>
 
-<section class="table-container">
-    <table>
-        <thead>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Bugungi savdom</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ today_income|floatformat:0 }} so'm</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Bugungi foyda</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ today_profit|floatformat:0 }} so'm</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Bugungi sotuvlar</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ today_count }} ta</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Mening qarzdorlarim</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ my_debts|floatformat:0 }} so'm</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="bg-gray-50 px-4 py-3 border-b">
+        <h3 class="font-bold text-gray-700">So'nggi sotuvlarim</h3>
+    </div>
+    <table class="w-full text-left">
+        <thead class="bg-gray-100 text-xs uppercase text-gray-600">
             <tr>
-                <th>Turi</th>
-                <th>Kategoriya</th>
-                <th>Miqdori</th>
-                <th>Sana</th>
-                <th>Izoh</th>
+                <th class="px-4 py-2">#</th>
+                <th class="px-4 py-2">Sana</th>
+                <th class="px-4 py-2">Tur</th>
+                <th class="px-4 py-2 text-right">Summa</th>
+                <th class="px-4 py-2 text-right">Foyda</th>
             </tr>
         </thead>
-        <tbody>
-            {% for trans in transactions %}
-            <tr>
-                <td>
-                    <span class="badge {% if trans.type == 'income' %}badge-success{% else %}badge-danger{% endif %}">
-                        {{ trans.get_type_display }}
+        <tbody class="divide-y">
+            {% for sale in recent_sales %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-2 font-mono">
+                    <a href="{% url 'sale_detail' sale.id %}" class="text-indigo-600 hover:underline">#{{ sale.id }}</a>
+                </td>
+                <td class="px-4 py-2 text-sm">{{ sale.date|date:"Y-m-d H:i" }}</td>
+                <td class="px-4 py-2">
+                    <span class="px-2 py-1 text-xs rounded {% if sale.type == 'cash' %}bg-green-100 text-green-700{% else %}bg-orange-100 text-orange-700{% endif %}">
+                        {{ sale.get_type_display }}
                     </span>
                 </td>
-                <td>{{ trans.category }}</td>
-                <td class="strong">{{ trans.amount }} so'm</td>
-                <td>{{ trans.date|date:"d.m.Y H:i" }}</td>
-                <td class="muted">{{ trans.description|default:"-" }}</td>
+                <td class="px-4 py-2 text-right font-semibold">{{ sale.total_price|floatformat:0 }}</td>
+                <td class="px-4 py-2 text-right text-green-600">{{ sale.total_profit|floatformat:0 }}</td>
             </tr>
             {% empty %}
+            <tr><td colspan="5" class="px-4 py-6 text-center italic text-gray-400">Hali sotuv qilmagansiz.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+
+<h1 class="text-2xl font-bold text-gray-800 mb-6">Admin paneli</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Bugungi tushum</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ today_income|floatformat:0 }} so'm</p>
+        <p class="text-xs text-green-600 mt-1">Foyda: {{ today_profit|floatformat:0 }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Umumiy qarz</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ total_debt|floatformat:0 }} so'm</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Ombordagi tovarlar</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ stock_balance }} ta</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase">Mahsulot turlari</h3>
+        <p class="text-2xl font-bold text-gray-800">{{ products_count }} xil</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b flex justify-between">
+            <h3 class="font-bold text-gray-700">So'nggi sotuvlar</h3>
+            <a href="{% url 'sale_list' %}" class="text-xs text-indigo-600">Hammasi →</a>
+        </div>
+        <table class="w-full text-left">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">ID</th>
+                    <th class="px-4 py-2">Sotuvchi</th>
+                    <th class="px-4 py-2 text-right">Summa</th>
+                    <th class="px-4 py-2">Tur</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for sale in recent_sales %}
+                <tr>
+                    <td class="px-4 py-2">
+                        <a href="{% url 'sale_detail' sale.id %}" class="text-indigo-600">#{{ sale.id }}</a>
+                    </td>
+                    <td class="px-4 py-2 text-sm">{{ sale.seller.username }}</td>
+                    <td class="px-4 py-2 font-semibold text-right">{{ sale.total_price|floatformat:0 }}</td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 text-xs rounded {% if sale.type == 'cash' %}bg-green-100 text-green-700{% else %}bg-orange-100 text-orange-700{% endif %}">
+                            {{ sale.get_type_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-4 py-6 text-center italic text-gray-400">Sotuvlar yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b flex justify-between">
+            <h3 class="font-bold text-gray-700">So'nggi tranzaksiyalar</h3>
+            <a href="{% url 'transaction_list' %}" class="text-xs text-indigo-600">Hammasi →</a>
+        </div>
+        <ul class="divide-y">
+            {% for t in transactions %}
+            <li class="px-4 py-3 flex justify-between">
+                <div>
+                    <p class="text-sm font-semibold">{{ t.category }}</p>
+                    <p class="text-xs text-gray-500">{{ t.date|date:"Y-m-d H:i" }}</p>
+                </div>
+                <p class="{% if t.type == 'income' %}text-green-600{% else %}text-red-600{% endif %} font-bold">
+                    {% if t.type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:0 }}
+                </p>
+            </li>
+            {% empty %}
+            <li class="px-4 py-6 text-center italic text-gray-400">Tranzaksiyalar yo'q</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% if debts %}
+<div class="bg-white rounded-lg shadow-md overflow-hidden mt-6">
+    <div class="bg-gray-50 px-4 py-3 border-b flex justify-between">
+        <h3 class="font-bold text-gray-700">So'nggi qarzdorlar</h3>
+        <a href="{% url 'debt_list' %}" class="text-xs text-indigo-600">Hammasi →</a>
+    </div>
+    <table class="w-full text-left">
+        <thead class="bg-gray-100 text-xs uppercase text-gray-600">
             <tr>
-                <td colspan="5" class="empty-state">Hozircha amallar mavjud emas.</td>
+                <th class="px-4 py-2">Mijoz</th>
+                <th class="px-4 py-2 text-right">Qoldiq</th>
+                <th class="px-4 py-2">Sana</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y">
+            {% for d in debts %}
+            <tr>
+                <td class="px-4 py-2">{{ d.client_name }}</td>
+                <td class="px-4 py-2 text-right font-bold text-red-600">{{ d.remaining|floatformat:0 }}</td>
+                <td class="px-4 py-2 text-sm">{{ d.sale.date|date:"Y-m-d" }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-</section>
+</div>
+{% endif %}
+
+{% endif %}
+
 {% endblock %}

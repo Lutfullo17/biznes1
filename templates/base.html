@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
+    {% if user.is_authenticated %}
     <aside class="sidebar">
         <a href="{% url 'dashboard' %}" class="logo-link">
             <div class="logo-icon">LS</div>
@@ -23,15 +24,30 @@
         <nav class="nav-block">
             <ul class="nav-links">
                 <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
-                <li><a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">Mahsulotlar</a></li>
                 <li><a href="{% url 'sale_create' %}" class="{% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}">Sotuv yaratish</a></li>
                 <li><a href="{% url 'sale_list' %}" class="{% if request.resolver_match.url_name == 'sale_list' %}active{% endif %}">Sotuvlar tarixi</a></li>
+                <li><a href="{% url 'debt_list' %}" class="{% if request.resolver_match.url_name == 'debt_list' %}active{% endif %}">Qarzlar</a></li>
+                <li><a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">Mahsulotlar</a></li>
+                {% if current_role == 'admin' %}
+                <li><a href="{% url 'transaction_list' %}" class="{% if request.resolver_match.url_name == 'transaction_list' %}active{% endif %}">Kassa</a></li>
+                <li><a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">Hisobotlar</a></li>
+                {% endif %}
             </ul>
         </nav>
 
         <div class="sidebar-footer">
-            <div class="user-pill">{{ request.user.username }}</div>
-            <a href="{% url 'login' %}" class="logout-link">Chiqish</a>
+            <div class="user-pill">
+                {{ request.user.username }}
+                <span class="badge {% if current_role == 'admin' %}badge-warning{% else %}badge-success{% endif %}">{{ current_role|upper }}</span>
+            </div>
+            {% if is_admin_user %}
+                {% if current_role == 'admin' %}
+                <a href="{% url 'switch_to_seller' %}" class="table-link" style="display:block;margin-bottom:0.5rem;">Sotuvchi paneliga o'tish</a>
+                {% else %}
+                <a href="{% url 'switch_to_admin' %}" class="table-link" style="display:block;margin-bottom:0.5rem;">Admin paneliga o'tish</a>
+                {% endif %}
+            {% endif %}
+            <a href="{% url 'logout' %}" class="logout-link">Chiqish</a>
         </div>
     </aside>
 
@@ -53,5 +69,8 @@
 
         {% block content %}{% endblock %}
     </main>
+    {% else %}
+        {% block guest_content %}{% endblock %}
+    {% endif %}
 </body>
 </html>

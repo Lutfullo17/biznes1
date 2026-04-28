@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Hisobotlar{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-gray-800 mb-6">Hisobotlar</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white p-5 rounded-lg shadow border-t-4 border-blue-500">
+        <p class="text-xs uppercase text-gray-500">Bugungi tushum</p>
+        <p class="text-xl font-bold">{{ today_income|floatformat:0 }} so'm</p>
+    </div>
+    <div class="bg-white p-5 rounded-lg shadow border-t-4 border-green-500">
+        <p class="text-xs uppercase text-gray-500">Bugungi foyda</p>
+        <p class="text-xl font-bold text-green-600">{{ today_profit|floatformat:0 }} so'm</p>
+    </div>
+    <div class="bg-white p-5 rounded-lg shadow border-t-4 border-indigo-500">
+        <p class="text-xs uppercase text-gray-500">Oylik tushum</p>
+        <p class="text-xl font-bold">{{ month_income|floatformat:0 }} so'm</p>
+    </div>
+    <div class="bg-white p-5 rounded-lg shadow border-t-4 border-emerald-500">
+        <p class="text-xs uppercase text-gray-500">Oylik foyda</p>
+        <p class="text-xl font-bold text-green-600">{{ month_profit|floatformat:0 }} so'm</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b font-bold">Kunlik (joriy oy)</div>
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">Sana</th>
+                    <th class="px-4 py-2 text-right">Sotuvlar</th>
+                    <th class="px-4 py-2 text-right">Tushum</th>
+                    <th class="px-4 py-2 text-right">Foyda</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for d in daily %}
+                <tr>
+                    <td class="px-4 py-2">{{ d.d|date:"Y-m-d" }}</td>
+                    <td class="px-4 py-2 text-right">{{ d.cnt }}</td>
+                    <td class="px-4 py-2 text-right font-semibold">{{ d.income|floatformat:0 }}</td>
+                    <td class="px-4 py-2 text-right text-green-600">{{ d.profit|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-4 py-6 text-center italic text-gray-400">Ma'lumot yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b font-bold">Oylik (so'nggi 12 oy)</div>
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">Oy</th>
+                    <th class="px-4 py-2 text-right">Sotuvlar</th>
+                    <th class="px-4 py-2 text-right">Tushum</th>
+                    <th class="px-4 py-2 text-right">Foyda</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for m in monthly %}
+                <tr>
+                    <td class="px-4 py-2">{{ m.m|date:"Y-m" }}</td>
+                    <td class="px-4 py-2 text-right">{{ m.cnt }}</td>
+                    <td class="px-4 py-2 text-right font-semibold">{{ m.income|floatformat:0 }}</td>
+                    <td class="px-4 py-2 text-right text-green-600">{{ m.profit|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-4 py-6 text-center italic text-gray-400">Ma'lumot yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b font-bold">Eng ko'p sotilgan (TOP 10)</div>
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">Mahsulot</th>
+                    <th class="px-4 py-2 text-right">Soni</th>
+                    <th class="px-4 py-2 text-right">Tushum</th>
+                    <th class="px-4 py-2 text-right">Foyda</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for p in top_products %}
+                <tr>
+                    <td class="px-4 py-2">
+                        {{ p.product_variant__product__name }}
+                        <span class="text-xs text-gray-500">({{ p.product_variant__color }})</span>
+                    </td>
+                    <td class="px-4 py-2 text-right font-bold">{{ p.qty }}</td>
+                    <td class="px-4 py-2 text-right">{{ p.revenue|floatformat:0 }}</td>
+                    <td class="px-4 py-2 text-right text-green-600">{{ p.profit|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-4 py-6 text-center italic text-gray-400">Ma'lumot yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b font-bold">Sotuvchilar samaradorligi</div>
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">Sotuvchi</th>
+                    <th class="px-4 py-2 text-right">Sotuvlar</th>
+                    <th class="px-4 py-2 text-right">Tushum</th>
+                    <th class="px-4 py-2 text-right">Foyda</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for s in sellers %}
+                <tr>
+                    <td class="px-4 py-2 font-medium">{{ s.seller__username }}</td>
+                    <td class="px-4 py-2 text-right">{{ s.cnt }}</td>
+                    <td class="px-4 py-2 text-right font-semibold">{{ s.revenue|floatformat:0 }}</td>
+                    <td class="px-4 py-2 text-right text-green-600">{{ s.profit|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-4 py-6 text-center italic text-gray-400">Ma'lumot yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b font-bold text-red-600">
+            <i class="fas fa-triangle-exclamation mr-1"></i>Ombor: kam qoldiq
+        </div>
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">Mahsulot</th>
+                    <th class="px-4 py-2">Rang</th>
+                    <th class="px-4 py-2 text-right">Qoldiq</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for v in low_stock %}
+                <tr>
+                    <td class="px-4 py-2">{{ v.product.name }}</td>
+                    <td class="px-4 py-2">{{ v.color }}</td>
+                    <td class="px-4 py-2 text-right font-bold {% if v.quantity == 0 %}text-red-600{% else %}text-orange-500{% endif %}">
+                        {{ v.quantity }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-4 py-6 text-center italic text-gray-400">Hammasi yetarli</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-gray-50 px-4 py-3 border-b font-bold">Yirik qarzdorlar</div>
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                    <th class="px-4 py-2">Mijoz</th>
+                    <th class="px-4 py-2 text-right">Qoldiq</th>
+                    <th class="px-4 py-2">Sana</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for d in debtors %}
+                <tr>
+                    <td class="px-4 py-2 font-medium">{{ d.client_name }}</td>
+                    <td class="px-4 py-2 text-right text-red-600 font-bold">{{ d.rem|floatformat:0 }}</td>
+                    <td class="px-4 py-2 text-sm">{{ d.sale.date|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-4 py-6 text-center italic text-gray-400">Qarzdorlar yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Qarz to'lovi{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-lg mt-10">
+    <div class="flex items-center mb-6">
+        <a href="{% url 'debt_list' %}" class="text-gray-500 hover:text-indigo-600 mr-4">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        <h2 class="text-2xl font-bold text-gray-800">Qarz to'lovi</h2>
+    </div>
+
+    <div class="bg-gray-50 p-4 rounded-lg mb-6 space-y-2">
+        <div class="flex justify-between">
+            <span class="text-gray-500">Mijoz:</span>
+            <span class="font-semibold">{{ debt.client_name }}</span>
+        </div>
+        {% if debt.phone %}
+        <div class="flex justify-between">
+            <span class="text-gray-500">Telefon:</span>
+            <span>{{ debt.phone }}</span>
+        </div>
+        {% endif %}
+        <div class="flex justify-between">
+            <span class="text-gray-500">Sotuv:</span>
+            <a href="{% url 'sale_detail' debt.sale_id %}" class="text-indigo-600">#{{ debt.sale_id }}</a>
+        </div>
+        <hr>
+        <div class="flex justify-between">
+            <span class="text-gray-500">Umumiy:</span>
+            <span>{{ debt.total_amount|floatformat:0 }} so'm</span>
+        </div>
+        <div class="flex justify-between text-green-600">
+            <span>To'langan:</span>
+            <span>{{ debt.paid_amount|floatformat:0 }} so'm</span>
+        </div>
+        <div class="flex justify-between text-red-600 font-bold text-lg">
+            <span>Qoldiq:</span>
+            <span>{{ remaining|floatformat:0 }} so'm</span>
+        </div>
+    </div>
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">To'lov miqdori</label>
+            <input type="number" name="amount" step="0.01" min="0" max="{{ remaining }}"
+                   placeholder="0.00"
+                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                   required autofocus>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="flex-1 bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700">
+                To'lovni qabul qilish
+            </button>
+            <a href="{% url 'debt_list' %}" class="px-6 py-3 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
+                Bekor qilish
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
